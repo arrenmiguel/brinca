@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<meta name="theme-color" content="#070b16" />
+<meta name="description" content="Brinca: juego de plataformas 2D en HTML5 Canvas, sin dependencias." />
+<title>Brinca · juego de plataformas</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app">
+    <div id="stage">
+      <canvas id="game" width="960" height="540" aria-label="Juego de plataformas Brinca"></canvas>
+
+      <div id="hud">
+        <div class="hud-left">
+          <span class="chip level-name" id="levelName">Nivel 1</span>
+          <span class="chip" id="coinBox">◍ 0/0</span>
+        </div>
+        <div class="hud-right">
+          <span class="chip hearts" id="lives">♥♥♥</span>
+          <span class="chip" id="time">0:00</span>
+          <button class="icon-btn" id="btnSound" type="button" aria-label="Sonido">♪</button>
+          <button class="icon-btn" id="btnPause" type="button" aria-label="Pausa">❚❚</button>
+        </div>
+      </div>
+
+      <div id="toast" class="toast" hidden></div>
+
+      <div id="overlay">
+        <section class="screen" id="screenTitle" hidden>
+          <p class="eyebrow">Plataformas 2D · Canvas</p>
+          <h1 class="logo">BRINCA</h1>
+          <p class="lead">Corre, salta y recoge monedas. Cruza los tres mundos sin quedarte sin vidas.</p>
+          <div class="btn-row">
+            <button class="btn" data-action="start" type="button">Jugar</button>
+          </div>
+          <p class="hint"><b>← →</b> o <b>A D</b> moverte · <b>Espacio</b> o <b>↑</b> saltar (doble salto) · <b>P</b> pausa · <b>M</b> sonido</p>
+        </section>
+
+        <section class="screen" id="screenPause" hidden>
+          <p class="eyebrow">Pausa</p>
+          <h2>Un respiro</h2>
+          <div class="btn-row">
+            <button class="btn" data-action="resume" type="button">Continuar</button>
+            <button class="btn ghost" data-action="retry" type="button">Reiniciar nivel</button>
+          </div>
+        </section>
+
+        <section class="screen" id="screenLevel" hidden>
+          <p class="eyebrow">Nivel superado</p>
+          <h2 id="lvName">Colinas de Cobre</h2>
+          <ul class="stats">
+            <li><span>Tiempo</span><b id="lvTime">0:00</b></li>
+            <li><span>Monedas</span><b id="lvCoins">0/0</b></li>
+            <li><span>Puntos</span><b id="lvScore">0</b></li>
+            <li><span>Récord</span><b id="lvBest">—</b></li>
+          </ul>
+          <div class="btn-row">
+            <button class="btn" data-action="next" type="button" id="btnNext">Siguiente nivel</button>
+          </div>
+        </section>
+
+        <section class="screen" id="screenOver" hidden>
+          <p class="eyebrow">Fin de la partida</p>
+          <h2>Te quedaste sin vidas</h2>
+          <p class="lead" id="overScore">Puntos: 0</p>
+          <div class="btn-row">
+            <button class="btn" data-action="newgame" type="button">Reintentar</button>
+          </div>
+        </section>
+
+        <section class="screen" id="screenWin" hidden>
+          <p class="eyebrow">¡Completado!</p>
+          <h2>Los tres mundos, superados</h2>
+          <p class="lead" id="winScore">Puntos totales: 0</p>
+          <p class="hint" id="winTime">Tiempo total: 0:00</p>
+          <div class="btn-row">
+            <button class="btn" data-action="newgame" type="button">Jugar otra vez</button>
+          </div>
+        </section>
+      </div>
+
+    </div>
+
+    <div id="touch">
+      <div class="pad">
+        <button class="tbtn" id="btnLeft" type="button" aria-label="Izquierda">◀</button>
+        <button class="tbtn" id="btnRight" type="button" aria-label="Derecha">▶</button>
+      </div>
+      <button class="tbtn jump" id="btnJump" type="button" aria-label="Saltar">SALTAR</button>
+    </div>
+  </div>
+
+  <div id="fatal" hidden></div>
+
+  <script>
+    (function () {
+      var reported = false;
+      function show(msg) {
+        reported = true;
+        var el = document.getElementById('fatal');
+        if (!el) return;
+        el.hidden = false;
+        el.textContent = '⚠ ' + msg;
+      }
+      window.addEventListener('error', function (e) {
+        show((e.message || 'Error') + (e.lineno ? ' · línea ' + e.lineno : ''));
+      });
+      window.addEventListener('unhandledrejection', function (e) {
+        var r = e.reason;
+        show('Promesa rechazada: ' + (r && r.message ? r.message : r));
+      });
+      // Si los archivos de js/ no llegan (típico al abrir por content://),
+      // avisamos en vez de dejar un lienzo negro y mudo.
+      window.addEventListener('load', function () {
+        setTimeout(function () {
+          if (!reported && (!window.G || !window.G.Game)) {
+            var el = document.getElementById('fatal');
+            if (el) {
+              el.hidden = false;
+              el.textContent = '⚠ No se cargaron los scripts del juego. Abre la página con ./start.sh ' +
+                'o escribe en Chrome file:///sdcard/Documents/OpenCode/Brinca/index.html';
+            }
+          }
+        }, 1500);
+      });
+    })();
+  </script>
+
+  <script src="js/config.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
